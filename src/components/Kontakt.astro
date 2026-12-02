@@ -1,14 +1,26 @@
 ---
+/**
+ * Cenová nabídka: one form, two variants (switch at the top)
+ *  - "material": nákup materiálu s workshopem zdarma (default)
+ *  - "na-klic":  realizace na klíč po celé ČR (+ lokalita realizace)
+ * Deep links: /#nabidka-material, /#nabidka-na-klic. /?stena=<id>#kontakt preselects a structure.
+ * Sending: POST to PUBLIC_FORM_ENDPOINT (e.g. a Formspree form URL). Without it the form runs in demo mode.
+ */
 import Arrow from './Arrow.astro';
 import { getImage } from 'astro:assets';
 import { getSterky } from '../lib/sterky';
 
-// Structures for "O jakou strukturu máte zájem?", each with a small square photo
+// Structures for the picker, each with a small square photo
 const sterky = await Promise.all((await getSterky()).map(async (s) => ({
   id: s.id,
   name: s.data.title,
   img: (await getImage({ src: s.data.cover!, width: 200 })).src,
 })));
+
+const variants = [
+  { id: 'material', label: 'Materiál + workshop zdarma', value: 'Nákup materiálu s workshopem zdarma', note: 'Nakoupíte materiál, workshop máte zdarma a stěnu pak uděláte sami.' },
+  { id: 'na-klic', label: 'Realizace na klíč', value: 'Realizace na klíč', note: 'Stěnu vám uděláme na klíč, kdekoliv v ČR.' },
+];
 
 const field = 'w-full rounded-lg border border-[#dad4ca] bg-white px-3.5 py-3 text-base text-ink transition-[border-color,box-shadow] duration-150 focus:border-ink focus:shadow-[0_0_0_3px_rgba(26,26,26,0.08)] focus:outline-none';
 const label = 'text-[13px] font-semibold text-ink';
@@ -22,7 +34,7 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
     <div>
       <div class="sec-head mb-0">
         <h2>Cenová nabídka</h2>
-        <p>Napište nám a&nbsp;ozveme se s&nbsp;termíny a&nbsp;detaily.</p>
+        <p>Vyberte, o&nbsp;jakou nabídku máte zájem. Ozveme se s&nbsp;cenou a&nbsp;termíny.</p>
       </div>
       <div class="mt-7 grid gap-1 rounded-card bg-white p-[22px] shadow-card">
         <b class="text-[17px] text-ink">Showroom Stěrkaři</b>
@@ -31,10 +43,25 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
       </div>
     </div>
 
-    <form class="grid gap-[18px] rounded-card bg-white p-8 shadow-float max-[560px]:p-[22px]" id="form" novalidate>
+    <form class="grid gap-[18px] rounded-card bg-white p-8 shadow-float max-[560px]:p-[22px]" id="form" data-variant="material" novalidate>
+      <fieldset class="m-0 grid min-w-0 gap-2.5 border-0 p-0">
+        <legend class="sr-only">Typ cenové nabídky</legend>
+        <div class="grid grid-cols-2 gap-1 rounded-xl bg-paper p-1">
+          {variants.map((v, i) => (
+            <label class="cursor-pointer">
+              <input class="peer sr-only" type="radio" name="typ" value={v.value} data-variant={v.id} checked={i === 0} />
+              <span class="variant block rounded-lg px-3 py-2.5 text-center text-sm leading-tight font-semibold text-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">{v.label}</span>
+            </label>
+          ))}
+        </div>
+        {variants.map((v, i) => (
+          <p class="text-sm text-muted" data-note={v.id} hidden={i !== 0}>{v.note}</p>
+        ))}
+      </fieldset>
+
       <div class="grid min-w-0 gap-1.5" data-field="name">
         <label class={label} for="name">Jméno a&nbsp;příjmení</label>
-        <input class={field} id="name" name="name" autocomplete="name" required />
+        <input class={field} id="name" name="jmeno" autocomplete="name" required />
         <span class="text-[13px] text-accent empty:hidden" aria-live="polite" data-msg></span>
       </div>
       <div class="grid gap-[18px] min-[561px]:grid-cols-2">
@@ -45,26 +72,33 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
         </div>
         <div class="grid min-w-0 gap-1.5" data-field="phone">
           <label class={label} for="phone">Telefon</label>
-          <input class={field} id="phone" name="phone" type="tel" autocomplete="tel" required />
+          <input class={field} id="phone" name="telefon" type="tel" autocomplete="tel" required />
           <span class="text-[13px] text-accent empty:hidden" aria-live="polite" data-msg></span>
         </div>
       </div>
 
+      <!-- Only for "Realizace na klíč" -->
+      <div class="grid min-w-0 gap-1.5" data-field="place" data-only="na-klic" hidden>
+        <label class={label} for="place">Lokalita realizace</label>
+        <input class={field} id="place" name="lokalita" autocomplete="address-level2" placeholder="Město nebo obec" />
+        <span class="text-[13px] text-accent empty:hidden" aria-live="polite" data-msg></span>
+      </div>
+
       {sterky.length > 0 && (
-        <fieldset class="m-0 grid min-w-0 gap-2.5 border-0 p-0">
-          <legend class:list={[label, 'mb-2.5 p-0']}>O&nbsp;jakou strukturu máte zájem?</legend>
+        <fieldset class="m-0 grid min-w-0 gap-2.5 border-0 p-0" id="structures">
+          <legend class:list={[label, 'mb-2.5 p-0']}>O&nbsp;jaké struktury máte zájem? <span class="font-normal text-muted">Můžete vybrat více.</span></legend>
           <div class="grid grid-cols-3 gap-x-3 gap-y-3.5 min-[561px]:grid-cols-6">
             {sterky.map((s) => (
               <label class="grid cursor-pointer content-start gap-1.5">
-                <input class="peer sr-only" type="radio" name="struktura" value={s.name} data-id={s.id} />
+                <input class="peer sr-only" type="checkbox" name="struktura" value={s.name} data-id={s.id} />
                 <span class={tileImg}><img src={s.img} alt="" loading="lazy" class="h-full w-full object-cover" /></span>
                 <span class="text-[12.5px] leading-tight text-ink peer-checked:font-semibold">{s.name}</span>
               </label>
             ))}
             <label class="grid cursor-pointer content-start gap-1.5">
-              <input class="peer sr-only" type="radio" name="struktura" value="Ještě nevím" />
+              <input class="peer sr-only" type="checkbox" name="struktura" value="Zatím nevím" data-unsure />
               <span class:list={[tileImg, 'grid place-items-center bg-paper text-2xl font-bold text-muted']} aria-hidden="true">?</span>
-              <span class="text-[12.5px] leading-tight text-ink peer-checked:font-semibold">Ještě nevím</span>
+              <span class="text-[12.5px] leading-tight text-ink peer-checked:font-semibold">Zatím nevím</span>
             </label>
           </div>
         </fieldset>
@@ -74,13 +108,13 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
         <div class="grid min-w-0 content-start gap-1.5">
           <label class={label} for="area">Odhadovaný počet metrů čtverečních?</label>
           <div class="relative">
-            <input class:list={[field, 'pr-12']} id="area" name="area" inputmode="decimal" placeholder="Např. 25" />
+            <input class:list={[field, 'pr-12']} id="area" name="plocha_m2" inputmode="decimal" placeholder="Např. 25" />
             <span class="pointer-events-none absolute inset-y-0 right-3.5 grid place-items-center text-sm text-muted" aria-hidden="true">m²</span>
           </div>
         </div>
         <div class="grid min-w-0 content-start gap-1.5">
           <label class={label} for="when">Preferovaný termín <Fragment set:html={optional} /></label>
-          <select class={field} id="when" name="when">
+          <select class={field} id="when" name="termin">
             <option value="">Vyberte</option>
             <option>Do dvou týdnů</option>
             <option>Do měsíce</option>
@@ -91,29 +125,68 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
       </div>
       <div class="grid min-w-0 gap-1.5">
         <label class={label} for="msg">Zpráva <Fragment set:html={optional} /></label>
-        <textarea class:list={[field, 'min-h-[110px] resize-y']} id="msg" name="msg" placeholder="Např. jakou stěnu chcete udělat a&nbsp;kde"></textarea>
+        <textarea class:list={[field, 'min-h-[110px] resize-y']} id="msg" name="zprava" placeholder="Např. jakou stěnu chcete udělat a&nbsp;kde"></textarea>
       </div>
-      <button class="btn btn-dark justify-self-start" type="submit">Odeslat poptávku<Arrow /></button>
-      <p class="text-[13px] text-muted">Údaje použijeme jen k&nbsp;domluvě workshopu. Podrobnosti v&nbsp;zásadách ochrany osobních údajů.</p>
+      <button class="btn btn-dark justify-self-start disabled:pointer-events-none disabled:opacity-70" type="submit" id="send"><span id="sendLabel">Odeslat poptávku</span><Arrow /></button>
+      <p class="text-[13px] text-muted">Údaje použijeme jen ke zpracování cenové nabídky. Podrobnosti v&nbsp;zásadách ochrany osobních údajů.</p>
     </form>
   </div>
 </section>
 
+<style>
+  .variant { transition: background-color 200ms var(--ease-hover), color 200ms var(--ease-hover); }
+  @media (hover: hover) and (pointer: fine) {
+    label:hover > input:not(:checked) + .variant { background-color: rgb(255 255 255 / 0.7); }
+  }
+  @media (prefers-reduced-motion: reduce) { .variant { transition: none; } }
+</style>
+
 <script>
   const form = document.getElementById('form') as HTMLFormElement;
+  const ENDPOINT = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Shown by the Sonner toaster (Notifications.tsx)
-  const toast = (detail: { message: string; description?: string; type?: 'success' }) =>
+  const toast = (detail: { message: string; description?: string; type?: 'success' | 'error' }) =>
     window.dispatchEvent(new CustomEvent('toast', { detail }));
 
-  // Coming from a structure's page ("Chci se to naučit"): /?stena=oxidace#kontakt preselects it
+  // Variant switch: shows the variant's note and its extra fields
+  const variantRadios = [...form.querySelectorAll<HTMLInputElement>('input[name="typ"]')];
+  const setVariant = (id: string) => {
+    const radio = variantRadios.find((r) => r.dataset.variant === id);
+    if (!radio) return false;
+    radio.checked = true;
+    form.dataset.variant = id;
+    form.querySelectorAll<HTMLElement>('[data-note]').forEach((n) => (n.hidden = n.dataset.note !== id));
+    form.querySelectorAll<HTMLElement>('[data-only]').forEach((f) => (f.hidden = f.dataset.only !== id));
+    return true;
+  };
+  variantRadios.forEach((r) => r.addEventListener('change', () => setVariant(r.dataset.variant!)));
+
+  // Deep links: /#nabidka-material, /#nabidka-na-klic
+  const fromHash = () => {
+    const m = location.hash.match(/^#nabidka-([a-z-]+)$/);
+    if (m && setVariant(m[1])) document.getElementById('kontakt')!.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // Structures: several can be picked; "Zatím nevím" excludes the others
+  const structureBoxes = [...form.querySelectorAll<HTMLInputElement>('input[name="struktura"]')];
+  structureBoxes.forEach((box) => box.addEventListener('change', () => {
+    if (!box.checked) return;
+    structureBoxes.forEach((other) => {
+      if (other !== box && (box.hasAttribute('data-unsure') || other.hasAttribute('data-unsure'))) other.checked = false;
+    });
+  }));
+
+  // Coming from a structure's page ("Chci se to naučit"): /?stena=oxidace#kontakt
   const stena = new URLSearchParams(location.search).get('stena');
-  if (stena) {
-    const radio = form.querySelector<HTMLInputElement>(`input[name="struktura"][data-id="${CSS.escape(stena)}"]`);
-    if (radio) radio.checked = true;
-  }
+  const fromStena = stena && structureBoxes.find((b) => b.dataset.id === stena);
+  if (fromStena) fromStena.checked = true;
 
   const check = (name: string, test: (v: string) => boolean, msg: string) => {
     const wrap = form.querySelector<HTMLElement>(`[data-field="${name}"]`)!;
+    if (wrap.hidden) return null;
     const input = wrap.querySelector('input')!;
     const ok = test(input.value.trim());
     input.classList.toggle('border-accent', !ok);
@@ -121,17 +194,50 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
     return ok ? null : input;
   };
 
-  form.addEventListener('submit', (e) => {
+  const sendBtn = document.getElementById('send') as HTMLButtonElement;
+  const sendLabel = document.getElementById('sendLabel')!;
+  const busy = (on: boolean) => {
+    sendBtn.disabled = on;
+    sendLabel.textContent = on ? 'Odesílám…' : 'Odeslat poptávku';
+  };
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const bad = [
       check('name', (v) => v.length > 1, 'Napište prosím své jméno.'),
       check('email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Zkontrolujte prosím e-mail, třeba jana@email.cz.'),
       check('phone', (v) => v.replace(/\D/g, '').length >= 9, 'Napište prosím telefon, třeba 777 123 456.'),
+      check('place', (v) => v.length > 1, 'Napište prosím, kde se bude realizace dělat.'),
     ].filter(Boolean);
     if (bad.length) { bad[0]!.focus(); return; }
-    // TODO: send to the backend (e.g. Resend) once it exists
-    const first = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(' ')[0];
-    toast({ type: 'success', message: `Děkujeme, ${first}!`, description: 'Ukázka: formulář zatím nic neodesílá.' });
-    form.reset();
+
+    const data = new FormData(form);
+    const typ = String(data.get('typ'));
+    // One readable line instead of repeated fields
+    data.delete('struktura');
+    data.set('struktury', structureBoxes.filter((b) => b.checked).map((b) => b.value).join(', ') || 'Neuvedeno');
+    if (form.dataset.variant !== 'na-klic') data.delete('lokalita');
+    data.set('_subject', `Cenová nabídka: ${typ}`);
+    const first = String(data.get('jmeno')).trim().split(' ')[0];
+
+    if (!ENDPOINT) {
+      toast({ type: 'success', message: `Děkujeme, ${first}!`, description: 'Ukázka: formulář zatím nic neodesílá.' });
+      form.reset();
+      setVariant('material');
+      return;
+    }
+
+    busy(true);
+    try {
+      const res = await fetch(ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      toast({ type: 'success', message: `Děkujeme, ${first}!`, description: 'Poptávku jsme přijali. Ozveme se s cenovou nabídkou co nejdříve.' });
+      form.reset();
+      setVariant('material');
+    } catch {
+      toast({ type: 'error', message: 'Odeslání se nepovedlo', description: 'Zkuste to prosím znovu za chvíli, nebo nám zavolejte.' });
+    } finally {
+      busy(false);
+    }
   });
 </script>

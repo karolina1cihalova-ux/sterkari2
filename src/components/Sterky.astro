@@ -1,80 +1,96 @@
 ---
 /**
- * Stěrky by room: pick a room, see the structures that fit it.
- * Structures = Inspirace entries with a cover photo and no generated `structure`;
- * rooms come from their `fits` list. Deep link: /#sterky-<room> (used by the header dropdown).
+ * Místnosti: Stěny (dekorativní stěrky) / Podlahy (mikrocement), then a room, then the
+ * structures that fit it (from their `fits` list). Rooms without structures show a
+ * "photos coming" note. Deep link: /#mistnosti-<room> (header dropdown).
  */
 import { Image } from 'astro:assets';
-import { cz, LEVEL_LABEL, fitsLabel } from '../data/sterky';
-import { getSterky, sterkyRooms } from '../lib/sterky';
+import { cz, LEVEL_LABEL } from '../data/sterky';
+import { getSterky, roomGroups } from '../lib/sterky';
 
 const items = await getSterky();
-const rooms = await sterkyRooms();
-const first = rooms[0];
+const groups = await roomGroups();
+// Open on the first room that already has structures
+const firstRoom = groups[0].rooms.find((r) => r.count > 0) ?? groups[0].rooms[0];
 ---
-{first && (
-<section class="bg-paper py-24 max-[900px]:py-[72px]" id="sterky">
+<section class="bg-paper py-24 max-[900px]:py-[72px]" id="mistnosti">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Stěrky</h2>
-      <p>{cz('Vyberte místnost a podívejte se, které struktury se do ní hodí.')}</p>
+      <h2>Místnosti</h2>
+      <p>{cz('Řešíte stěny, nebo podlahy? Vyberte místnost a podívejte se, co se do ní hodí.')}</p>
     </div>
 
-    <div class="-mx-3 mb-5 overflow-x-auto px-3 pt-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div class="relative inline-flex gap-1 rounded-xl bg-white p-1 shadow-card" role="tablist" aria-label="Místnost" id="roomTabs">
-        <span class="tab-ind absolute inset-y-1 left-0 rounded-lg bg-ink" id="roomInd" aria-hidden="true"></span>
-        {rooms.map((r, i) => (
-          <button
-            class="tab relative z-[1] inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-0 bg-transparent px-[18px] py-2.5 text-sm font-semibold text-ink aria-selected:text-white"
-            type="button"
-            role="tab"
-            id={`room-${r.id}`}
-            aria-controls="sterkyGrid"
-            aria-selected={i === 0 ? 'true' : 'false'}
-            tabindex={i === 0 ? 0 : -1}
-            data-room={r.id}
-          >{r.label}<span class="cnt text-xs font-medium tabular-nums">{r.count}</span></button>
-        ))}
-      </div>
-    </div>
-
-    <ul class="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-7 p-0 min-[561px]:gap-x-5 min-[901px]:grid-cols-3" id="sterkyGrid" role="tabpanel" aria-labelledby={`room-${first.id}`}>
-      {items.map((it) => (
-        <li class="sk" data-fits={it.data.fits.join(' ')} hidden={!it.data.fits.includes(first.id)}>
-          <a class="sk-link grid gap-3 text-inherit no-underline" href={`/inspirace/${it.id}/`}>
-            <span class="frame relative block aspect-[4/5] overflow-hidden rounded-card bg-line shadow-card">
-              <span class="photo block h-full w-full">
-                <Image src={it.data.cover!} alt={it.data.title} widths={[400, 700, 1000]} sizes="(min-width: 901px) 33vw, 50vw" class="block h-full w-full object-cover" />
-              </span>
-              <span class="go absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-white text-ink shadow-[0_4px_14px_rgba(0,0,0,0.15)] min-[561px]:right-3 min-[561px]:bottom-3 min-[561px]:size-10" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              </span>
-            </span>
-            <span class="grid gap-1.5">
-              <b class="text-base leading-snug font-bold text-ink min-[561px]:text-lg">{it.data.title}</b>
-              <span class="line-clamp-2 text-sm max-[560px]:hidden">{cz(it.data.summary)}</span>
-              {it.data.level && (
-                <span class="flex items-center gap-2 text-[13px] text-muted">
-                  <span class="inline-flex gap-1" aria-hidden="true">
-                    {[1, 2, 3].map((k) => <i class:list={['size-2 rounded-full', k <= it.data.level! ? 'bg-accent' : 'bg-line']}></i>)}
-                  </span>
-                  Náročnost: {LEVEL_LABEL[it.data.level]}
-                </span>
-              )}
-              {it.data.fits.length > 0 && <span class="text-[13px] text-muted max-[560px]:hidden">Kam se hodí: {fitsLabel(it.data.fits).toLowerCase()}</span>}
-            </span>
-          </a>
-        </li>
+    <!-- Stěny / Podlahy -->
+    <div class="mb-6 grid max-w-[640px] grid-cols-2 gap-2" role="radiogroup" aria-label="Stěny nebo podlahy" id="groupSwitch">
+      {groups.map((g, i) => (
+        <button class="grp grid cursor-pointer gap-0.5 rounded-card border-[1.5px] border-line bg-white px-4 py-3.5 text-left shadow-card aria-checked:border-ink" type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-group={g.id}>
+          <span class="text-[17px] font-bold text-ink">{g.title}</span>
+          <span class="text-[13px] text-muted">{g.subtitle}</span>
+        </button>
       ))}
-    </ul>
-    <p class="mt-8 text-[13px] text-muted">{cz('Fotky jsou ze skutečných realizací. Odstín a postup doladíme spolu na workshopu.')}</p>
+    </div>
+
+    {groups.map((g, gi) => (
+      <div class="-mx-3 mb-5 overflow-x-auto px-3 pt-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-tabs={g.id} hidden={gi !== 0}>
+        <div class="inline-flex gap-1 rounded-xl bg-white p-1 shadow-card" role="tablist" aria-label={`${g.title}: místnost`}>
+          {g.rooms.map((r, i) => (
+            <button
+              class="tab inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-0 bg-transparent px-[18px] py-2.5 text-sm font-semibold text-ink aria-selected:bg-ink aria-selected:text-white"
+              type="button"
+              role="tab"
+              id={`room-${r.id}`}
+              aria-controls="roomGrid"
+              aria-selected={r.id === firstRoom.id ? 'true' : 'false'}
+              tabindex={r.id === firstRoom.id ? 0 : -1}
+              data-room={r.id}
+              data-label={r.label}
+            >{r.label}{r.count > 0 && <span class="cnt text-xs font-medium tabular-nums">{r.count}</span>}</button>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    <div id="roomGrid" role="tabpanel" aria-labelledby={`room-${firstRoom.id}`}>
+      <ul class="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-7 p-0 empty:hidden min-[561px]:gap-x-5 min-[901px]:grid-cols-3" id="roomCards">
+        {items.map((it) => (
+          <li class="sk" data-fits={it.data.fits.join(' ')} hidden={!it.data.fits.includes(firstRoom.id)}>
+            <a class="sk-link grid gap-3 text-inherit no-underline" href={`/struktury/${it.id}/`}>
+              <span class="frame relative block aspect-[4/5] overflow-hidden rounded-card bg-line shadow-card">
+                <span class="photo block h-full w-full">
+                  <Image src={it.data.cover!} alt={it.data.title} widths={[400, 700, 1000]} sizes="(min-width: 901px) 33vw, 50vw" class="block h-full w-full object-cover" />
+                </span>
+                <span class="go absolute right-2 bottom-2 grid size-8 place-items-center rounded-full bg-white text-ink shadow-[0_4px_14px_rgba(0,0,0,0.15)] min-[561px]:right-3 min-[561px]:bottom-3 min-[561px]:size-10" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+              </span>
+              <span class="grid gap-1.5">
+                <b class="text-base leading-snug font-bold text-ink min-[561px]:text-lg">{it.data.title}</b>
+                <span class="line-clamp-2 text-sm max-[560px]:hidden">{cz(it.data.summary)}</span>
+                {it.data.level && (
+                  <span class="flex items-center gap-2 text-[13px] text-muted">
+                    <span class="inline-flex gap-1" aria-hidden="true">
+                      {[1, 2, 3].map((k) => <i class:list={['size-2 rounded-full', k <= it.data.level! ? 'bg-accent' : 'bg-line']}></i>)}
+                    </span>
+                    Náročnost: {LEVEL_LABEL[it.data.level]}
+                  </span>
+                )}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="rounded-card border border-dashed border-[#d3ccc1] bg-white/50 px-5 py-10 text-center text-sm text-muted" id="roomEmpty" hidden={firstRoom.count > 0}>
+        Fotky realizací (<span id="roomEmptyName">{firstRoom.label.toLowerCase()}</span>) brzy doplníme.
+      </p>
+    </div>
   </div>
 </section>
-)}
 
 <style>
-  .tab-ind { transition: transform 300ms var(--ease-out-strong), width 300ms var(--ease-out-strong); }
-  .tab { transition: color 220ms var(--ease-hover), background-color 220ms var(--ease-hover), transform 160ms var(--ease-hover); }
+  .grp { transition: border-color 200ms var(--ease-hover), box-shadow 200ms var(--ease-hover), transform 160ms var(--ease-hover); }
+  @media (hover: hover) and (pointer: fine) { .grp:not([aria-checked='true']):hover { border-color: #b9b0a3; box-shadow: var(--shadow-float); } }
+  .grp:active { transform: scale(0.98); }
+  .tab { transition: color 200ms var(--ease-hover), background-color 200ms var(--ease-hover), transform 160ms var(--ease-hover); }
   .tab .cnt { opacity: 0.55; }
   @media (hover: hover) and (pointer: fine) { .tab:not([aria-selected='true']):hover { background-color: var(--color-paper); } }
   .tab:active { transform: scale(0.97); }
@@ -91,81 +107,86 @@ const first = rooms[0];
   .sk-link:active .photo { transform: scale(0.99); transition-duration: 160ms; }
 
   @media (prefers-reduced-motion: reduce) {
-    .tab-ind, .photo, .go { transition: none; }
-    .tab:active, .sk-link:hover .photo, .sk-link:hover .go, .sk-link:active .photo { transform: none; }
+    .grp, .tab, .photo, .go { transition: none; }
+    .grp:active, .tab:active, .sk-link:hover .photo, .sk-link:hover .go, .sk-link:active .photo { transform: none; }
   }
 </style>
 
 <script>
-  const tabsEl = document.getElementById('roomTabs');
-  if (tabsEl) {
+  const section = document.getElementById('mistnosti');
+  if (section) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tabs = [...tabsEl.querySelectorAll<HTMLButtonElement>('.tab')];
-    const ind = document.getElementById('roomInd')!;
-    const grid = document.getElementById('sterkyGrid')!;
-    const cards = [...grid.querySelectorAll<HTMLElement>('.sk')];
-    let current = 0;
+    const groupBtns = [...section.querySelectorAll<HTMLButtonElement>('.grp')];
+    const tabRows = [...section.querySelectorAll<HTMLElement>('[data-tabs]')];
+    const tabs = [...section.querySelectorAll<HTMLButtonElement>('.tab')];
+    const grid = document.getElementById('roomGrid')!;
+    const cards = [...section.querySelectorAll<HTMLElement>('.sk')];
+    const empty = document.getElementById('roomEmpty')!;
+    const emptyName = document.getElementById('roomEmptyName')!;
+    const rowOf = (t: HTMLElement) => t.closest<HTMLElement>('[data-tabs]')!;
 
-    const moveInd = () => {
-      const t = tabs[current];
-      ind.style.width = `${t.offsetWidth}px`;
-      ind.style.transform = `translateX(${t.offsetLeft}px)`;
-    };
-
-    const select = (i: number, animate: boolean) => {
-      current = i;
-      const room = tabs[i].dataset.room!;
-      tabs.forEach((b, k) => {
-        b.setAttribute('aria-selected', String(k === i));
-        b.tabIndex = k === i ? 0 : -1;
+    const selectRoom = (tab: HTMLButtonElement, animate: boolean) => {
+      const row = rowOf(tab);
+      const group = row.dataset.tabs!;
+      groupBtns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.group === group)));
+      tabRows.forEach((r) => (r.hidden = r !== row));
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
       });
-      // Keep the chosen tab visible in the row, scrolling the row only (never the page)
-      const row = tabsEl.parentElement!;
-      const t = tabs[i];
-      if (t.offsetLeft < row.scrollLeft || t.offsetLeft + t.offsetWidth > row.scrollLeft + row.clientWidth) {
-        row.scrollTo({ left: t.offsetLeft - 12, behavior: reduce ? 'auto' : 'smooth' });
+      // Keep the chosen tab visible in its row, scrolling the row only (never the page)
+      if (tab.offsetLeft < row.scrollLeft || tab.offsetLeft + tab.offsetWidth > row.scrollLeft + row.clientWidth) {
+        row.scrollTo({ left: tab.offsetLeft - 12, behavior: reduce ? 'auto' : 'smooth' });
       }
-      grid.setAttribute('aria-labelledby', tabs[i].id);
-      moveInd();
+      grid.setAttribute('aria-labelledby', tab.id);
+      const room = tab.dataset.room!;
       const shown = cards.filter((c) => {
         const on = c.dataset.fits!.split(' ').includes(room);
         c.hidden = !on;
         return on;
       });
-      // Short stagger on the cards of the chosen room
-      if (animate && !reduce) shown.forEach((c, k) => c.animate(
-        [{ opacity: 0, transform: 'translateY(8px) scale(0.98)' }, { opacity: 1, transform: 'none' }],
-        { duration: 300, delay: k * 50, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' },
-      ));
+      empty.hidden = shown.length > 0;
+      emptyName.textContent = tab.dataset.label!.toLowerCase();
+      if (animate && !reduce) {
+        const els = shown.length ? shown : [empty];
+        els.forEach((c, k) => c.animate(
+          [{ opacity: 0, transform: 'translateY(8px) scale(0.98)' }, { opacity: 1, transform: 'none' }],
+          { duration: 300, delay: k * 50, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' },
+        ));
+      }
     };
 
-    const byRoom = (room: string) => tabs.findIndex((t) => t.dataset.room === room);
-
-    tabs.forEach((t, i) => t.addEventListener('click', () => {
-      if (i === current) return;
-      select(i, true);
-      history.replaceState(null, '', `#sterky-${t.dataset.room}`);
+    // Stěny / Podlahy: jump to the first room of that group
+    groupBtns.forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-checked') === 'true') return;
+      const first = tabRows.find((r) => r.dataset.tabs === b.dataset.group)!.querySelector<HTMLButtonElement>('.tab')!;
+      selectRoom(first, true);
+      history.replaceState(null, '', `#mistnosti-${first.dataset.room}`);
     }));
-    tabsEl.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      select((current + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length, true);
-      tabs[current].focus();
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      if (t.getAttribute('aria-selected') === 'true') return;
+      selectRoom(t, true);
+      history.replaceState(null, '', `#mistnosti-${t.dataset.room}`);
+    }));
+    section.addEventListener('keydown', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLButtonElement>('.tab');
+      if (!t || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      const row = [...rowOf(t).querySelectorAll<HTMLButtonElement>('.tab')];
+      const next = row[(row.indexOf(t) + (e.key === 'ArrowRight' ? 1 : -1) + row.length) % row.length];
+      selectRoom(next, true);
+      next.focus();
     });
 
-    // Deep link from the header dropdown: /#sterky-koupelna
+    // Deep link from the header dropdown: /#mistnosti-koupelna
     const fromHash = () => {
-      const m = location.hash.match(/^#sterky-([a-z]+)$/);
-      if (!m) return;
-      const i = byRoom(m[1]);
-      if (i < 0) return;
-      select(i, i !== current);
-      document.getElementById('sterky')!.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      const m = location.hash.match(/^#mistnosti-([a-z-]+)$/);
+      const tab = m && tabs.find((t) => t.dataset.room === m[1]);
+      if (!tab) return;
+      selectRoom(tab, tab.getAttribute('aria-selected') !== 'true');
+      section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     };
     window.addEventListener('hashchange', fromHash);
-
-    window.addEventListener('resize', moveInd);
-    document.fonts?.ready.then(moveInd);
-    moveInd();
     fromHash();
   }
 </script>

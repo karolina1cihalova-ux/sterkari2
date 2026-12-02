@@ -9,7 +9,7 @@ interface Props {
 const { item } = Astro.props;
 const d = item.data;
 ---
-<a class="card-link group grid gap-2.5 text-inherit no-underline min-[561px]:gap-3" href={`/inspirace/${item.id}/`}>
+<a class="card-link group grid gap-2.5 text-inherit no-underline min-[561px]:gap-3" href={`/struktury/${item.id}/`}>
   <span class="frame relative block aspect-square max-w-full overflow-hidden rounded-card bg-line shadow-card min-[561px]:aspect-[4/3]">
     <span class="photo block h-full w-full">
       <InstallationPhoto photo={d.cover} alt={d.title} structure={d.structure} shade={d.shade} />

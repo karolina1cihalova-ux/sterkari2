@@ -2,8 +2,10 @@
 import Arrow from './Arrow.astro';
 import { cz } from '../data/sterky';
 
+type Step = { title: string; text?: string; cta?: boolean };
+
 // Six steps from the first enquiry to returning the tools. `text` is the grey line under the title.
-const steps: { title: string; text?: string; cta?: boolean }[] = [
+const svepomoci: Step[] = [
   { title: 'Podklady k cenové nabídce', cta: true },
   { title: 'Vypracování cenové nabídky', text: 'Zašleme vám cenovou nabídku na materiál včetně workshopu zdarma.' },
   { title: 'Odsouhlasení cenové nabídky a domluva na termín workshopu' },
@@ -11,23 +13,92 @@ const steps: { title: string; text?: string; cta?: boolean }[] = [
   { title: 'Realizace svépomocí', text: 'Realizaci provádíte svépomocí a v případě potřeby nám můžete zavolat pro telefonickou konzultaci během realizace.' },
   { title: 'Vrácení zapůjčeného nářadí', text: 'Zpět balíčkem poštou na vaši adresu a případně zaslání videa s výsledkem realizace.' },
 ];
+
+// TODO: the client will send the real steps for "na klíč"; until then the same steps are shown.
+const naKlic: Step[] = svepomoci.map((s) => ({ ...s }));
+
+const variants = [
+  { id: 'svepomoci', label: 'Realizace svépomocí', steps: svepomoci, quote: '#nabidka-material' },
+  { id: 'na-klic', label: 'Realizace na klíč po celé ČR', steps: naKlic, quote: '#nabidka-na-klic' },
+];
 ---
 <section class="bg-paper py-24 max-[900px]:py-[72px]" id="jak-to-funguje">
   <div class="wrap">
     <!-- Split head: heading in the first step column, intro over the other two -->
-    <div class="sec-head min-[901px]:mb-14 min-[901px]:max-w-none min-[901px]:grid-cols-3 min-[901px]:items-end min-[901px]:gap-8">
+    <div class="sec-head min-[901px]:mb-10 min-[901px]:max-w-none min-[901px]:grid-cols-3 min-[901px]:items-end min-[901px]:gap-8">
       <h2>Jak to funguje</h2>
       <p class="max-w-[30em] min-[901px]:col-span-2">{cz('Od prvního dotazu po hotovou stěnu u vás doma. Jednoduchý postup v šesti krocích.')}</p>
     </div>
-    <ol class="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-10 p-0 min-[561px]:grid-cols-2 min-[901px]:grid-cols-3 min-[901px]:gap-y-14">
-      {steps.map((step, i) => (
-        <li class="grid min-w-0 content-start gap-2.5 border-t-2 border-ink pt-5">
-          <span class="text-[40px] leading-none font-bold tracking-[-0.02em] text-accent tabular-nums">{i + 1}</span>
-          <h3 class="text-lg leading-snug font-bold">{cz(step.title)}</h3>
-          {step.text && <p class="text-[15px] text-muted">{cz(step.text)}</p>}
-          {step.cta && <a class="btn btn-line mt-1.5 justify-self-start" href="#kontakt">Cenová nabídka<Arrow dir="down" /></a>}
-        </li>
-      ))}
-    </ol>
+
+    <div class="-mx-3 mb-10 overflow-x-auto px-3 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[901px]:mb-12">
+      <div class="inline-flex gap-1 rounded-xl bg-white p-1 shadow-card" role="tablist" aria-label="Způsob realizace" id="howTabs">
+        {variants.map((v, i) => (
+          <button class="htab cursor-pointer whitespace-nowrap rounded-lg border-0 bg-transparent px-[18px] py-2.5 text-sm font-semibold text-ink aria-selected:bg-ink aria-selected:text-white" type="button" role="tab" id={`how-${v.id}`} aria-controls={`howp-${v.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-variant={v.id}>{v.label}</button>
+        ))}
+      </div>
+    </div>
+
+    {variants.map((v, vi) => (
+      <ol class="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-10 p-0 min-[561px]:grid-cols-2 min-[901px]:grid-cols-3 min-[901px]:gap-y-14" role="tabpanel" id={`howp-${v.id}`} aria-labelledby={`how-${v.id}`} hidden={vi !== 0}>
+        {v.steps.map((step, i) => (
+          <li class="grid min-w-0 content-start gap-2.5 border-t-2 border-ink pt-5">
+            <span class="text-[40px] leading-none font-bold tracking-[-0.02em] text-accent tabular-nums">{i + 1}</span>
+            <h3 class="text-lg leading-snug font-bold">{cz(step.title)}</h3>
+            {step.text && <p class="text-[15px] text-muted">{cz(step.text)}</p>}
+            {step.cta && <a class="btn btn-line mt-1.5 justify-self-start" href={v.quote}>Cenová nabídka<Arrow dir="down" /></a>}
+          </li>
+        ))}
+      </ol>
+    ))}
   </div>
 </section>
+
+<style>
+  .htab { transition: background-color 200ms var(--ease-hover), color 200ms var(--ease-hover), transform 160ms var(--ease-hover); }
+  @media (hover: hover) and (pointer: fine) { .htab:not([aria-selected='true']):hover { background-color: var(--color-paper); } }
+  .htab:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) { .htab { transition: none; } .htab:active { transform: none; } }
+</style>
+
+<script>
+  const section = document.getElementById('jak-to-funguje');
+  const tabsEl = document.getElementById('howTabs');
+  if (section && tabsEl) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = [...tabsEl.querySelectorAll<HTMLButtonElement>('.htab')];
+    const select = (i: number, animate: boolean) => {
+      tabs.forEach((t, k) => {
+        const on = k === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!)!;
+        panel.hidden = !on;
+        if (on && animate && !reduce) {
+          [...panel.children].forEach((li, k2) => (li as HTMLElement).animate(
+            [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 280, delay: k2 * 40, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' },
+          ));
+        }
+      });
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { if (t.getAttribute('aria-selected') !== 'true') select(i, true); }));
+    tabsEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const cur = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      const next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      select(next, true);
+      tabs[next].focus();
+    });
+
+    // Deep links: /#jak-to-funguje-na-klic (header button), /#jak-to-funguje-svepomoci
+    const fromHash = () => {
+      const m = location.hash.match(/^#jak-to-funguje-([a-z-]+)$/);
+      const i = m ? tabs.findIndex((t) => t.dataset.variant === m[1]) : -1;
+      if (i < 0) return;
+      select(i, tabs[i].getAttribute('aria-selected') !== 'true');
+      section.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+</script>

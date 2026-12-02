@@ -80,7 +80,7 @@ export const SHADES: Shade[] = [
 
 export const LEVEL_LABEL = ['', 'snadná', 'střední', 'náročnější'] as const;
 
-// Rooms used to filter the Inspirace section. Installations themselves live in src/content/inspirace/.
+// Room of an example entry (tag on its card). Structures themselves live in src/content/inspirace/.
 export const ROOMS = {
   obyvak: 'Obývák',
   koupelna: 'Koupelna',
@@ -93,24 +93,43 @@ export const shadeById = (id: string) => SHADES.find((s) => s.id === id)!;
 
 // Links start with "/" so they also work from subpages (e.g. an installation detail).
 export const NAV = [
-  { href: '/#inspirace', label: 'Inspirace' },
+  { href: '/#struktury', label: 'Struktury' },
   { href: '/#workshop', label: 'Workshop' },
   { href: '/#jak-to-funguje', label: 'Jak to funguje' },
-  { href: '/#sterky', label: 'Stěrky' },
+  { href: '/#mistnosti', label: 'Místnosti' },
   { href: '/#o-nas', label: 'O nás' },
 ];
 
-// Rooms for the Stěrky section (which structures fit where). Order = order of the tabs.
-export const STERKY_ROOMS = {
-  obyvak: 'Obývák',
-  loznice: 'Ložnice',
-  kuchyn: 'Kuchyň',
+// Rooms for the Místnosti section, in two groups (order = order of the tabs).
+// Floor keys start with "p-" because some names repeat (Koupelna, Schodiště).
+export const WALL_ROOMS = {
   koupelna: 'Koupelna',
+  'sprchovy-kout': 'Sprchový kout',
+  obyvak: 'Obývací pokoj',
+  loznice: 'Ložnice',
+  'detsky-pokoj': 'Dětský pokoj',
+  kuchyn: 'Kuchyně',
+  schodiste: 'Schodiště',
+  krb: 'Krb',
   chodba: 'Chodba',
-  komercni: 'Komerční prostory',
+  komercni: 'Komerční prostor',
 } as const;
+export const FLOOR_ROOMS = {
+  'p-koupelna': 'Koupelna',
+  'p-schody': 'Schody',
+  'p-schodiste': 'Schodiště',
+  'p-podlahy': 'Podlahy v domě',
+  'p-bazen': 'Bazén',
+} as const;
+export const STERKY_ROOMS = { ...WALL_ROOMS, ...FLOOR_ROOMS } as const;
 export type SterkyRoomId = keyof typeof STERKY_ROOMS;
+export const ROOM_IDS = Object.keys(STERKY_ROOMS) as [SterkyRoomId, ...SterkyRoomId[]];
 
-/** "Obývák, chodba, komerční prostory" */
+export const ROOM_GROUPS = [
+  { id: 'steny', title: 'Stěny', subtitle: 'Dekorativní stěrky', rooms: Object.keys(WALL_ROOMS) as SterkyRoomId[] },
+  { id: 'podlahy', title: 'Podlahy', subtitle: 'Mikrocement', rooms: Object.keys(FLOOR_ROOMS) as SterkyRoomId[] },
+] as const;
+
+/** "Obývací pokoj, chodba, komerční prostor" */
 export const fitsLabel = (fits: readonly SterkyRoomId[]) =>
   fits.map((f, i) => (i === 0 ? STERKY_ROOMS[f] : STERKY_ROOMS[f].toLowerCase())).join(', ');
