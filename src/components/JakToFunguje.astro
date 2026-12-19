@@ -4,9 +4,9 @@ import { cz } from '../data/sterky';
 
 /**
  * A step: title, optional grey line, optional "what you get" lists and optional buttons.
- * A button either opens a small panel under the step (`body` / `list` / `chips`) or links (`href`).
+ * A button either opens a small panel under the step (`body` / `list` / `links`) or links (`href`).
  */
-type More = { label: string; body?: string; list?: string[]; chips?: string[]; href?: string };
+type More = { label: string; body?: string; list?: string[]; links?: { label: string; href: string }[]; href?: string };
 type Step = { title: string; text?: string; cta?: boolean; more?: More[]; perks?: { tag: string; items: string[] }[] };
 
 const coJeVCeneMaterial: More = {
@@ -22,7 +22,14 @@ const svepomoci: Step[] = [
   {
     title: 'Workshop',
     more: [
-      { label: 'Kde workshopy probíhají', chips: ['Praha', 'Valašské Meziříčí', 'Přímo na stavbě (od 100 m²)'] },
+      {
+        label: 'Kde workshopy probíhají',
+        links: [
+          { label: 'Praha', href: '#vzorkovna-praha' },
+          { label: 'Valašské Meziříčí', href: '#vzorkovna-valasske-mezirici' },
+          { label: 'Přímo na stavbě (od 100 m²)', href: '#vzorkovna-na-stavbe' },
+        ],
+      },
       { label: 'Průběh workshopu', href: '#workshop' },
       { label: 'Zapůjčení nářadí', body: 'Nářadí potřebné k realizaci vám zdarma zapůjčíme. Po dokončení ho vrátíte balíčkem poštou.' },
     ],
@@ -112,9 +119,14 @@ const variants = [
                           ))}
                         </ul>
                       )}
-                      {m.chips && (
+                      {m.links && (
                         <div class="flex flex-wrap gap-2">
-                          {m.chips.map((c) => <span class="rounded-lg bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink">{cz(c)}</span>)}
+                          {m.links.map((l) => (
+                            <a class="place-link inline-flex items-center gap-1.5 rounded-lg bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink no-underline" href={l.href}>
+                              {cz(l.label)}
+                              <svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            </a>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -138,6 +150,8 @@ const variants = [
   .more-btn { transition: border-color 200ms var(--ease-hover), background-color 200ms var(--ease-hover), transform 160ms var(--ease-hover); }
   @media (hover: hover) and (pointer: fine) { .more-btn:hover { background-color: var(--color-paper); border-color: #b9b0a3; } }
   .more-btn:active { transform: scale(0.97); }
+  .place-link { transition: background-color 200ms var(--ease-hover), color 200ms var(--ease-hover); }
+  @media (hover: hover) and (pointer: fine) { .place-link:hover { background-color: var(--color-line); } }
   .more .chev { transition: transform 200ms var(--ease-hover); }
   .more[open] .chev { transform: rotate(180deg); }
   .more[open] .more-panel { animation: more-in 220ms var(--ease-out-strong); }

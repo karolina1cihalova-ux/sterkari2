@@ -1,0 +1,52 @@
+---
+/**
+ * Vzorkovna: where workshops happen. Follows the Workshop section (same white background,
+ * separated by a line). Each place has an anchor used by "Kde workshopy probíhají" in Jak to funguje:
+ * #vzorkovna-praha, #vzorkovna-valasske-mezirici, #vzorkovna-na-stavbe
+ */
+import Arrow from './Arrow.astro';
+import { cz } from '../data/sterky';
+
+// Line icons (24×24, current text colour)
+const pin = '<path d="M12 21s-7-6.1-7-11.4a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.6"/>';
+const site = '<path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9.5 20v-5.5h5V20"/>';
+
+const PLACES = [
+  { id: 'praha', title: 'Vzorkovna Praha', icon: pin, lines: ['Přesnou adresu doplníme', 'Vstup po domluvě'] },
+  { id: 'valasske-mezirici', title: 'Vzorkovna Valašské Meziříčí', icon: pin, lines: ['Přesnou adresu doplníme', 'Vstup po domluvě'] },
+  { id: 'na-stavbe', title: 'Přímo na stavbě', icon: site, lines: ['Od 100 m², kdekoliv v ČR', 'Workshop uděláme přímo u vás na místě realizace.'] },
+];
+---
+<section class="pb-24 max-[900px]:pb-[72px]" id="vzorkovna">
+  <div class="wrap border-t border-line pt-14 max-[900px]:pt-12">
+    <div class="sec-head">
+      <h2>Kde workshopy probíhají</h2>
+      <p>{cz('Ve vzorkovně v Praze nebo ve Valašském Meziříčí, u větších zakázek i přímo na stavbě.')}</p>
+    </div>
+    <ul class="m-0 grid list-none gap-4 p-0 min-[701px]:grid-cols-3 min-[701px]:gap-5">
+      {PLACES.map((p) => (
+        <li class="place grid content-start gap-3 rounded-card bg-paper p-6 shadow-card" id={`vzorkovna-${p.id}`}>
+          <span class="grid size-11 place-items-center rounded-lg bg-white text-accent shadow-card" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={p.icon} />
+          </span>
+          <h3 class="text-xl leading-snug font-bold">{cz(p.title)}</h3>
+          <div class="grid gap-0.5 text-[15px]">
+            {p.lines.map((l) => <span>{cz(l)}</span>)}
+          </div>
+          <a class="mt-2 inline-flex items-center gap-1.5 justify-self-start text-sm font-semibold text-ink underline decoration-accent underline-offset-4" href="#kontakt">Domluvit workshop<Arrow /></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Lands below the sticky header; the card you jumped to gets a short terracotta ring */
+  .place { scroll-margin-top: 96px; }
+  .place:target { animation: place-ring 1600ms var(--ease-out-strong); }
+  @keyframes place-ring {
+    0%, 60% { box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-card); }
+    100% { box-shadow: var(--shadow-card); }
+  }
+  @media (prefers-reduced-motion: reduce) { .place:target { animation: none; box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-card); } }
+</style>
