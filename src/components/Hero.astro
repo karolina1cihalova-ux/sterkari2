@@ -22,7 +22,7 @@ const icons = {
 
 const facts = [
   { icon: icons.roky, title: '15 let na trhu' },
-  { icon: icons.dovozce, title: 'Výhradní dovozce do ČR' },
+  { icon: icons.dovozce, title: 'Výhradní dovozce do ČR' },
   { icon: icons.ceny, title: 'Velkoobchodní ceny' },
   { icon: icons.projekty, title: 'Stovky projektů ročně' },
   { icon: icons.vzorkovny, title: 'Kamenné vzorkovny' },
@@ -44,14 +44,13 @@ const facts = [
         </div>
     </div>
 
-    <!-- Seven short facts: one row on wide screens, 4 + 3 on tablets, two per row on phones -->
-    <ul class="m-0 mt-16 grid list-none grid-cols-2 gap-x-5 border-t border-line p-0 min-[1140px]:mt-20 min-[701px]:grid-cols-4 min-[1100px]:grid-cols-7">
+    <!-- Seven short facts as one slim strip: small icon + text inline.
+         From 1200px: one line spread across the width. Narrower: wraps. Phones: two tidy columns. -->
+    <ul class="m-0 mt-12 grid list-none grid-cols-2 gap-x-4 gap-y-3.5 border-t border-line p-0 py-6 min-[1140px]:mt-14 min-[701px]:flex min-[701px]:flex-wrap min-[701px]:gap-x-6 min-[701px]:gap-y-3 min-[1200px]:flex-nowrap min-[1200px]:justify-between min-[1200px]:gap-x-2">
       {facts.map((f) => (
-        <li class="grid min-w-0 content-start justify-items-start gap-3 pt-6 pb-7">
-          <span class="grid size-11 flex-none place-items-center rounded-lg bg-white text-accent shadow-card" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={f.icon} />
-          </span>
-          <b class="text-base leading-snug font-bold text-ink">{cz(f.title)}</b>
+        <li class="flex min-w-0 items-center gap-2">
+          <svg class="flex-none text-accent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={f.icon} />
+          <span class="text-[13.5px] leading-tight font-semibold text-ink min-[701px]:whitespace-nowrap">{cz(f.title)}</span>
         </li>
       ))}
     </ul>
