@@ -103,13 +103,18 @@
     @apply bg-transparent text-ink;
     --btn-sheen: rgb(196 92 38 / 0.10); /* terracotta glint on light buttons */
   }
-  /* Same outline button, terracotta instead of ink (hero "Realizace na klíč") */
-  .btn-line.btn-orange { @apply border-accent text-accent; }
+  /* Filled terracotta button (hero "Realizace na klíč"): same shape and motion as btn-dark */
+  .btn-orange {
+    @apply border-accent bg-accent text-white;
+    --btn-sheen: rgb(255 255 255 / 0.18);
+    box-shadow: var(--shadow-rest);
+  }
 
   /* Arrow inside buttons (Arrow.astro) */
   .btn-arrow { display: inline-grid; transition: transform 260ms var(--ease-hover); }
   .btn-dark .btn-arrow { color: #e8a37f; }
   .btn-line .btn-arrow { color: var(--color-accent); }
+  .btn-orange .btn-arrow { color: #fde3d3; }
 
   @media (hover: hover) and (pointer: fine) {
     .btn:hover {
@@ -125,6 +130,7 @@
     }
     .btn-dark:hover { background-color: #2b2724; border-color: #2b2724; box-shadow: var(--shadow-lift); }
     .btn-line:hover { background-color: rgb(255 255 255 / 0.72); box-shadow: var(--shadow-lift); }
+    .btn-orange:hover { background-color: #b3521f; border-color: #b3521f; box-shadow: var(--shadow-lift); } /* slightly deeper terracotta */
     .btn:hover .btn-arrow { transform: translateX(3px); }
     .btn:hover .btn-arrow-down { transform: translateY(2px); }
   }
@@ -133,6 +139,7 @@
   .btn:focus-visible { transform: translateY(-2px); }
   .btn-dark:focus-visible { background-color: #2b2724; box-shadow: var(--shadow-lift); }
   .btn-line:focus-visible { background-color: rgb(255 255 255 / 0.72); box-shadow: var(--shadow-lift); }
+  .btn-orange:focus-visible { background-color: #b3521f; box-shadow: var(--shadow-lift); }
 
   /* Press: settles back onto the wall, quickly */
   .btn:active {
