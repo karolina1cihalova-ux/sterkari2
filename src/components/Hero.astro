@@ -23,14 +23,14 @@ const facts = [
 ---
 <section class="bg-paper pt-[72px] max-[560px]:pt-12">
   <div class="wrap">
-    <!-- Wide screens: headline left, buttons right on its last line. Narrower: buttons under it -->
+    <!-- Wide screens: headline left, the two buttons stacked on the right at its bottom. Narrower: buttons under it -->
     <div class="grid min-w-0 justify-items-start gap-8 min-[1200px]:grid-cols-[auto_minmax(0,1fr)] min-[1200px]:items-end min-[1200px]:gap-12">
         <!-- Grows with the screen: ~52px on a 375px phone, up to 64px on desktop (one sentence per line there) -->
         <h1 class="max-w-[760px] text-[clamp(40px,calc(14px+10.2vw),60px)] leading-[1.02] font-bold tracking-[-0.03em] min-[1140px]:max-w-none min-[1140px]:text-[clamp(52px,calc(24px+2.92vw),64px)] min-[1140px]:whitespace-nowrap">
-          Stěrku zvládnete sami.<span class="block">Netroufáte si?</span><span class="block text-accent">Realizujeme po celé ČR.</span>
+          Stěrku zvládnete sami.<span class="block text-accent">Netroufáte si?</span><span class="block text-accent">Realizujeme po celé ČR.</span>
         </h1>
-        <div class="flex flex-wrap gap-3 min-[1200px]:justify-self-end min-[1200px]:flex-nowrap min-[1200px]:pb-2">
-          <a class="btn btn-dark" href="#jak-to-funguje-svepomoci">Jak to funguje<Arrow dir="down" /></a>
+        <div class="flex flex-wrap gap-3 min-[1200px]:flex-col min-[1200px]:flex-nowrap min-[1200px]:justify-self-end min-[1200px]:pb-2">
+          <a class="btn btn-dark" href="#jak-to-funguje-svepomoci">Chci si stěrku udělat sám<Arrow dir="down" /></a>
           <a class="btn btn-line" href="#jak-to-funguje-na-klic">Chci realizaci na klíč<Arrow dir="down" /></a>
         </div>
     </div>
