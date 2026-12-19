@@ -103,6 +103,8 @@
     @apply bg-transparent text-ink;
     --btn-sheen: rgb(196 92 38 / 0.10); /* terracotta glint on light buttons */
   }
+  /* Same outline button, terracotta instead of ink (hero "Realizace na klíč") */
+  .btn-line.btn-orange { @apply border-accent text-accent; }
 
   /* Arrow inside buttons (Arrow.astro) */
   .btn-arrow { display: inline-grid; transition: transform 260ms var(--ease-hover); }
