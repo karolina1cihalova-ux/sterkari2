@@ -2,20 +2,49 @@
 import Arrow from './Arrow.astro';
 import { cz } from '../data/sterky';
 
-type Step = { title: string; text?: string; cta?: boolean };
+/**
+ * A step: title, optional grey line, optional "what you get" lists and optional buttons.
+ * A button either opens a small panel under the step (`body` / `list` / `chips`) or links (`href`).
+ */
+type More = { label: string; body?: string; list?: string[]; chips?: string[]; href?: string };
+type Step = { title: string; text?: string; cta?: boolean; more?: More[]; perks?: { tag: string; items: string[] }[] };
 
-// Six steps from the first enquiry to returning the tools. `text` is the grey line under the title.
+const coJeVCeneMaterial: More = {
+  label: 'Co je v ceně',
+  list: ['Workshop zdarma', 'Zapůjčení nářadí k realizaci zdarma', '20 % rezerva materiálu zdarma', 'Telefonická podpora během realizace'],
+};
+
+// Realizace svépomocí: workshop, then you do the wall yourself
 const svepomoci: Step[] = [
   { title: 'Podklady k cenové nabídce', cta: true },
-  { title: 'Vypracování cenové nabídky', text: 'Zašleme vám cenovou nabídku na materiál včetně workshopu zdarma.' },
-  { title: 'Odsouhlasení cenové nabídky a domluva na termín workshopu' },
-  { title: 'Workshop pro zvolenou stěrku u nás na vzorkovně', text: 'Praha / Valašské Meziříčí, případně na místě u klienta po dohodě. Odběr materiálu na realizaci a zapůjčení nářadí.' },
-  { title: 'Realizace svépomocí', text: 'Realizaci provádíte svépomocí a v případě potřeby nám můžete zavolat pro telefonickou konzultaci během realizace.' },
-  { title: 'Vrácení zapůjčeného nářadí', text: 'Zpět balíčkem poštou na vaši adresu a případně zaslání videa s výsledkem realizace.' },
+  { title: 'Vypracování cenové nabídky', more: [coJeVCeneMaterial] },
+  { title: 'Odsouhlasení cenové nabídky a stanovení termínu workshopu' },
+  {
+    title: 'Workshop',
+    more: [
+      { label: 'Kde workshopy probíhají', chips: ['Praha', 'Valašské Meziříčí', 'Přímo na stavbě (od 100 m²)'] },
+      { label: 'Průběh workshopu', href: '#workshop' },
+      { label: 'Zapůjčení nářadí', body: 'Nářadí potřebné k realizaci vám zdarma zapůjčíme. Po dokončení ho vrátíte balíčkem poštou.' },
+    ],
+  },
+  {
+    title: 'Realizace svépomocí',
+    perks: [
+      { tag: 'Zdarma', items: ['Nářadí k realizaci', 'Popis postupu realizace'] },
+      { tag: 'Bonus', items: ['Balíček k realizaci: pásky a malířské pásky, zakrývací fólie, váleček malý a velký, štětec'] },
+    ],
+  },
+  { title: 'Vrácení zapůjčeného nářadí', text: 'Zapůjčené nářadí k realizaci svépomocí vrátíte zpět balíčkem poštou.' },
 ];
 
-// TODO: the client will send the real steps for "na klíč"; until then the same steps are shown.
-const naKlic: Step[] = svepomoci.map((s) => ({ ...s }));
+// Realizace na klíč: we do the wall
+const naKlic: Step[] = [
+  { title: 'Podklady k cenové nabídce', cta: true },
+  { title: 'Vypracování cenové nabídky', more: [{ label: 'Co je v ceně', list: ['Materiál', 'Příprava vzorků pro realizaci', 'Konzultace zakázky', 'Realizace', 'Úklid a zaškolení k údržbě', 'Čisticí prostředek'] }] },
+  { title: 'Odsouhlasení cenové nabídky a stanovení termínu realizace' },
+  { title: 'Realizace', text: 'Příprava vzorků pro realizaci a konzultace zakázky u vás nebo ve vzorkovně.' },
+  { title: 'Předání realizace', text: 'Úklid, zaškolení k údržbě a čisticí prostředek.' },
+];
 
 const variants = [
   { id: 'svepomoci', label: 'Realizace svépomocí', steps: svepomoci, quote: '#nabidka-material' },
@@ -27,7 +56,7 @@ const variants = [
     <!-- Split head: heading in the first step column, intro over the other two -->
     <div class="sec-head min-[901px]:mb-10 min-[901px]:max-w-none min-[901px]:grid-cols-3 min-[901px]:items-end min-[901px]:gap-8">
       <h2>Jak to funguje</h2>
-      <p class="max-w-[30em] min-[901px]:col-span-2">{cz('Od prvního dotazu po hotovou stěnu u vás doma. Jednoduchý postup v šesti krocích.')}</p>
+      <p class="max-w-[30em] min-[901px]:col-span-2">{cz('Od prvního dotazu po hotovou stěnu u vás doma. Vyberte, jestli si stěnu uděláte sami, nebo ji uděláme za vás.')}</p>
     </div>
 
     <div class="-mx-3 mb-10 overflow-x-auto px-3 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[901px]:mb-12">
@@ -45,7 +74,54 @@ const variants = [
             <span class="text-[40px] leading-none font-bold tracking-[-0.02em] text-accent tabular-nums">{i + 1}</span>
             <h3 class="text-lg leading-snug font-bold">{cz(step.title)}</h3>
             {step.text && <p class="text-[15px] text-muted">{cz(step.text)}</p>}
+            {step.perks && (
+              <div class="grid gap-2.5">
+                {step.perks.map((p) => (
+                  <div class="grid grid-cols-[auto_1fr] items-start gap-2.5">
+                    <span class="mt-0.5 rounded-md bg-accent px-2 py-0.5 text-[11px] font-bold tracking-[0.08em] text-white uppercase">{p.tag}</span>
+                    <ul class="m-0 grid list-none gap-0.5 p-0 text-[15px] text-muted">
+                      {p.items.map((it) => <li>{cz(it)}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
             {step.cta && <a class="btn btn-line mt-1.5 justify-self-start" href={v.quote}>Cenová nabídka<Arrow dir="down" /></a>}
+            {step.more && (
+              <div class="mt-1 flex flex-wrap items-start gap-2">
+                {step.more.map((m) => m.href ? (
+                  <a class="more-btn inline-flex items-center gap-1.5 rounded-lg border border-stone bg-white px-3.5 py-2 text-[13px] font-semibold text-ink no-underline" href={m.href}>
+                    {m.label}
+                    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </a>
+                ) : (
+                  <details class="more group [&[open]]:basis-full" name={`more-${v.id}-${i}`}>
+                    <summary class="more-btn inline-flex cursor-pointer list-none items-center gap-1.5 rounded-lg border border-stone bg-white px-3.5 py-2 text-[13px] font-semibold text-ink group-open:border-ink [&::-webkit-details-marker]:hidden">
+                      {m.label}
+                      <svg class="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </summary>
+                    <div class="more-panel mt-2 rounded-card bg-white p-4 text-[14.5px] shadow-card">
+                      {m.body && <p>{cz(m.body)}</p>}
+                      {m.list && (
+                        <ul class="m-0 grid list-none gap-1.5 p-0">
+                          {m.list.map((it) => (
+                            <li class="grid grid-cols-[18px_1fr] gap-2 text-ink">
+                              <svg class="mt-1 text-accent" width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                              {cz(it)}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {m.chips && (
+                        <div class="flex flex-wrap gap-2">
+                          {m.chips.map((c) => <span class="rounded-lg bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink">{cz(c)}</span>)}
+                        </div>
+                      )}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -57,6 +133,20 @@ const variants = [
   .htab { transition: background-color 200ms var(--ease-hover), color 200ms var(--ease-hover), transform 160ms var(--ease-hover); }
   @media (hover: hover) and (pointer: fine) { .htab:not([aria-selected='true']):hover { background-color: var(--color-paper); } }
   .htab:active { transform: scale(0.97); }
+
+  /* Step buttons ("Co je v ceně", …): open a small panel under the step */
+  .more-btn { transition: border-color 200ms var(--ease-hover), background-color 200ms var(--ease-hover), transform 160ms var(--ease-hover); }
+  @media (hover: hover) and (pointer: fine) { .more-btn:hover { background-color: var(--color-paper); border-color: #b9b0a3; } }
+  .more-btn:active { transform: scale(0.97); }
+  .more .chev { transition: transform 200ms var(--ease-hover); }
+  .more[open] .chev { transform: rotate(180deg); }
+  .more[open] .more-panel { animation: more-in 220ms var(--ease-out-strong); }
+  @keyframes more-in { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .more-btn, .more .chev { transition: none; }
+    .more-btn:active { transform: none; }
+    .more[open] .more-panel { animation: none; }
+  }
   @media (prefers-reduced-motion: reduce) { .htab { transition: none; } .htab:active { transform: none; } }
 </style>
 
