@@ -59,7 +59,7 @@ const hasRooms = (href: string) => href === '/#mistnosti';
 
     <div class="hdr-cta flex items-center gap-2 justify-self-end">
       <!-- Hidden once the header switches to the hamburger; then it sits in the menu panel -->
-      <a class="cta-klic btn btn-line py-3" href="/#jak-to-funguje-na-klic">Chci realizaci na klíč<Arrow /></a>
+      <a class="cta-klic btn btn-orange py-3" href="/#jak-to-funguje-na-klic">Chci realizaci na klíč<Arrow /></a>
       <a class="btn btn-dark py-3 max-[420px]:px-4 max-[360px]:px-3 max-[360px]:tracking-normal" href="/#kontakt">Chci na workshop<Arrow class="max-[420px]:hidden" /></a>
     </div>
   </div>
@@ -69,7 +69,7 @@ const hasRooms = (href: string) => href === '/#mistnosti';
       {NAV.map((item) => (
         <li><a class="menu-label block px-6 py-3.5 mr-[-0.2em] hover:text-accent" href={item.href}>{item.label}</a></li>
       ))}
-      <li class="mt-3"><a class="btn btn-line" href="/#jak-to-funguje-na-klic">Chci realizaci na klíč<Arrow /></a></li>
+      <li class="mt-3"><a class="btn btn-orange" href="/#jak-to-funguje-na-klic">Chci realizaci na klíč<Arrow /></a></li>
     </ul>
   </nav>
 </header>

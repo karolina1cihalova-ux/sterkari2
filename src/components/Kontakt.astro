@@ -50,7 +50,8 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
           {variants.map((v, i) => (
             <label class="cursor-pointer">
               <input class="peer sr-only" type="radio" name="typ" value={v.value} data-variant={v.id} checked={i === 0} />
-              <span class="variant block rounded-lg px-3 py-2.5 text-center text-sm leading-tight font-semibold text-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">{v.label}</span>
+              <!-- Workshop variant selects in ink, na klíč in terracotta (same colours as their buttons site-wide) -->
+              <span class:list={['variant block rounded-lg px-3 py-2.5 text-center text-sm leading-tight font-semibold text-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent', v.id === 'na-klic' ? 'peer-checked:bg-accent' : 'peer-checked:bg-ink']}>{v.label}</span>
             </label>
           ))}
         </div>
@@ -143,6 +144,7 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
 
 <script>
   const form = document.getElementById('form') as HTMLFormElement;
+  const sendBtn = document.getElementById('send') as HTMLButtonElement;
   const ENDPOINT = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Shown by the Sonner toaster (Notifications.tsx)
@@ -156,6 +158,9 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
     if (!radio) return false;
     radio.checked = true;
     form.dataset.variant = id;
+    // Send button follows the variant: black for workshop, terracotta for na klíč
+    sendBtn.classList.toggle('btn-orange', id === 'na-klic');
+    sendBtn.classList.toggle('btn-dark', id !== 'na-klic');
     form.querySelectorAll<HTMLElement>('[data-note]').forEach((n) => (n.hidden = n.dataset.note !== id));
     form.querySelectorAll<HTMLElement>('[data-only]').forEach((f) => (f.hidden = f.dataset.only !== id));
     return true;
@@ -194,7 +199,6 @@ const tileImg = 'block aspect-square w-full overflow-hidden rounded-lg bg-line o
     return ok ? null : input;
   };
 
-  const sendBtn = document.getElementById('send') as HTMLButtonElement;
   const sendLabel = document.getElementById('sendLabel')!;
   const busy = (on: boolean) => {
     sendBtn.disabled = on;

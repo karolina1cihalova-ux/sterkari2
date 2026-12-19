@@ -69,7 +69,7 @@ const variants = [
     <div class="-mx-3 mb-10 overflow-x-auto px-3 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[901px]:mb-12">
       <div class="inline-flex gap-1 rounded-xl bg-white p-1 shadow-card" role="tablist" aria-label="Způsob realizace" id="howTabs">
         {variants.map((v, i) => (
-          <button class="htab cursor-pointer whitespace-nowrap rounded-lg border-0 bg-transparent px-[18px] py-2.5 text-sm font-semibold text-ink aria-selected:bg-ink aria-selected:text-white" type="button" role="tab" id={`how-${v.id}`} aria-controls={`howp-${v.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-variant={v.id}>{v.label}</button>
+          <button class:list={["htab cursor-pointer whitespace-nowrap rounded-lg border-0 bg-transparent px-[18px] py-2.5 text-sm font-semibold text-ink aria-selected:text-white", v.id === "na-klic" ? "aria-selected:bg-accent" : "aria-selected:bg-ink"]} type="button" role="tab" id={`how-${v.id}`} aria-controls={`howp-${v.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-variant={v.id}>{v.label}</button>
         ))}
       </div>
     </div>
@@ -93,7 +93,7 @@ const variants = [
                 ))}
               </div>
             )}
-            {step.cta && <a class="btn btn-line mt-1.5 justify-self-start" href={v.quote}>Cenová nabídka<Arrow dir="down" /></a>}
+            {step.cta && <a class:list={['btn mt-1.5 justify-self-start', v.id === 'na-klic' ? 'btn-orange' : 'btn-dark']} href={v.quote}>Cenová nabídka<Arrow dir="down" /></a>}
             {step.more && (
               <div class="mt-1 flex flex-wrap items-start gap-2">
                 {step.more.map((m) => m.href ? (
