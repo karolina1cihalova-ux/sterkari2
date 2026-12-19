@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import photo from '../assets/o-nas-pri-praci.jpg';
+import { cz } from '../data/sterky';
 
 const points = [
   { title: 'Naučíme vás to', text: 'Celý postup na jednom workshopu, od podkladu po finální vrstvu.' },
@@ -14,9 +15,13 @@ const points = [
       <Image src={photo} alt="Stěrkař při práci: houbou dotváří metalickou stěrku na stěně" widths={[500, 800, 1100]} sizes="(min-width: 901px) 45vw, 100vw" class="block h-full w-full object-cover object-[60%_30%]" />
     </div>
     <div class="grid min-w-0 gap-[18px] text-[17px]">
-      <h2 class="text-[clamp(30px,3.6vw,40px)] leading-[1.1] font-bold tracking-[-0.02em]">Krásná stěrka není jen pro řemeslníky</h2>
-      <p>Stěrkaři vznikli z&nbsp;jednoduché myšlenky: stěrku na vlastní stěně zvládne každý, kdo ví, jak na to. Nemusíte volat firmu ani čekat měsíce na volný termín.</p>
-      <p>Na workshopu vám ukážeme celý postup a&nbsp;vyzkoušíte si ho vlastníma rukama. Domů odejdete s&nbsp;materiálem, nářadím a&nbsp;jistotou, že to doma dokážete.</p>
+      <h2 class="text-[clamp(30px,3.6vw,40px)] leading-[1.1] font-bold tracking-[-0.02em]">Staň se stěrkařem&nbsp;/ stěrkařkou</h2>
+      <p>{cz("S naší pomocí to zvládnete i vy. Každý rok ukážeme desítkám nadšenců, jak realizovat stěrky svépomocí.")}</p>
+      <p>{cz("Jako výhradní dovozce prémiových materiálů čerpáme z 15leté zkušenosti s materiály od prestižních dodavatelů:")}</p>
+      <ul class="m-0 grid list-none gap-2 p-0">
+        <li class="flex flex-wrap items-baseline gap-x-2"><b class="text-ink">RIVES Colors and Decorations</b><span class="text-[15px] text-muted">Itálie</span></li>
+        <li class="flex flex-wrap items-baseline gap-x-2"><b class="text-ink">TOPCIMENT Microcemento</b><span class="text-[15px] text-muted">Španělsko</span></li>
+      </ul>
       <ul class="m-0 mt-2 list-none border-t border-line p-0">
         {points.map((p) => (
           <li class="grid gap-0.5 border-b border-line py-4 text-[15.5px] min-[561px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)] min-[561px]:gap-4">
