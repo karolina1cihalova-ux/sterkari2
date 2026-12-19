@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import photo from '../assets/o-nas-pri-praci.jpg';
 import { cz } from '../data/sterky';
+import { DODAVATELE } from '../data/dodavatele';
+import Arrow from './Arrow.astro';
 
 const points = [
   { title: 'Naučíme vás to', text: 'Celý postup na jednom workshopu, od podkladu po finální vrstvu.' },
@@ -22,6 +24,9 @@ const points = [
         <li class="flex flex-wrap items-baseline gap-x-2"><a class="font-bold text-ink underline decoration-accent underline-offset-4 hover:text-accent" href="https://www.rives.it/en/" target="_blank" rel="noopener">RIVES Colors and Decorations</a><span class="text-[15px] text-muted">Itálie</span></li>
         <li class="flex flex-wrap items-baseline gap-x-2"><a class="font-bold text-ink underline decoration-accent underline-offset-4 hover:text-accent" href="https://topciment.shop/" target="_blank" rel="noopener">TOPCIMENT Microcemento</a><span class="text-[15px] text-muted">Španělsko</span></li>
       </ul>
+      <div class="flex flex-wrap gap-3">
+        {DODAVATELE.map((d) => <a class="btn btn-line" href={`/dodavatele/${d.id}/`}>Více o {d.short}<Arrow /></a>)}
+      </div>
       <ul class="m-0 mt-2 list-none border-t border-line p-0">
         {points.map((p) => (
           <li class="grid gap-0.5 border-b border-line py-4 text-[15.5px] min-[561px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)] min-[561px]:gap-4">
